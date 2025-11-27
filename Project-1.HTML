@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Web UI - Single File</title>
+    <meta name="description" content="A single-file responsive UI example with HTML,CSS AND vanilla JS."/>
+    <style>
+        /*====================
+        Variables & Base Reset
+        ======================*/
+        :root{
+            --bg: #0f1724;    /* dark bg */
+            --card: #0b1220;
+            --muted: #9aa4b2;
+            --accent:#6ee7b7; /* teal-ish */
+            --accent-2: #60a5fa; /* blue */
+            --glass: rgba(255,255,255,0.04);
+            --radius: 12px;
+            --max-w: 1100px;
+            color-scheme: dark;
+        }
+        /*Light theme overrides*/
+        :root[data-theme='light']{
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --muted: #586069;
+            --accent: #059669;
+            --accent-2: #2563eb;
+            --glass: rgba(15,23,36,0.04);
+            color-scheme: light;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+    body{
+        margin:0;
+        font-family: Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+        background: linear-gradient(180deg,var(--bg),#071122 70%);
+        color:#e6eef6;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+        padding: 32px 16px;
+        display: flex;
+        justify-content: center;
+    }
+        .container{width:100%;max-width:var(--max-w)}
+        /*================
+           Top Navigation
+          ================*/ 
+          header{
+            display: flex;align-items:center;justify-content:space-between;margin-bottom:24px;
+          }
+         .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;font-weight:700;color:#062024;font-size:18px;box-shadow:0 6px 18px rgba(6,20,34,0.5);
+    }
+    .brand h1{font-size:18px;margin:0}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    nav{display:flex;gap:12px;align-items:center}
+    .nav-link{padding:8px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600}
+    .nav-link:hover{background:var(--glass);color:inherit}
+
+    .actions{display:flex;gap:8px;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;color:#042024;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+    /* Mobile menu */
+    .menu-toggle{display:none}
+    @media (max-width:800px){
+      nav{display:none}
+      .menu-toggle{display:inline-flex}
+    }
+
+    /* ==========================
+       Hero / Header Area
+       ========================== */
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:center;margin-bottom:20px}
+    .card-hero{background:var(--card);padding:22px;border-radius:var(--radius);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .hero h2{margin:0 0 10px 0;font-size:22px}
+    .hero p{margin:0;color:var(--muted)}
+
+    .stats{display:flex;gap:12px;margin-top:16px}
+    .stat{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;flex:1}
+    .stat h3{margin:0;font-size:16px}
+    .stat p{margin:6px 0 0 0;color:var(--muted);font-size:13px}
+
+    /* Right column */
+    .right-panel{display:flex;flex-direction:column;gap:12px}
+
+    /* ==========================
+       Controls Bar
+       ========================== */
+    .controls{display:flex;gap:12px;align-items:center;margin:18px 0}
+    .search{
+      flex:1;display:flex;align-items:center;background:var(--card);padding:10px;border-radius:12px;gap:10px;border:1px solid rgba(255,255,255,0.03)
+    }
+    .search input{flex:1;border:0;background:transparent;color:inherit;outline:none}
+
+    /* ==========================
+       Cards Grid
+       ========================== */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{background:var(--card);padding:16px;border-radius:14px;min-height:120px}
+    .card h4{margin:0 0 8px 0}
+    .card p{margin:0;color:var(--muted)}
+
+    @media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:700px){.hero{grid-template-columns:1fr} .grid{grid-template-columns:1fr} .right-panel{order:3}}
+
+    /* ==========================
+       Footer
+       ========================== */
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* ==========================
+       Modal (Simple) 
+       ========================== */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:24px}
+    .modal{background:var(--card);padding:18px;border-radius:12px;max-width:520px;width:100%}
+    .modal.show{transform:none;opacity:1}
+
+    /* small niceties */
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);font-weight:600}
+
+    /* subtle focus outlines */
+    a:focus,a.btn:focus,button:focus,input:focus{outline:2px solid rgba(96,165,250,0.16);outline-offset:2px}
+
+    /* small responsive tweaks */
+    @media (max-width:480px){body{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">UI</div>
+        <div>
+          <h1>Atlas UI</h1>
+          <p>Sample single-file responsive interface</p>
+        </div>
+      </div>
+
+      <nav aria-label="main navigation">
+        <a class="nav-link" href="#">Dashboard</a>
+        <a class="nav-link" href="#">Projects</a>
+        <a class="nav-link" href="#">Analytics</a>
+        <a class="nav-link" href="#">Settings</a>
+      </nav>
+
+      <div class="actions">
+        <button class="ghost" id="themeToggle" aria-pressed="false" title="Toggle theme">Toggle theme</button>
+        <button class="btn" id="openModal">Create</button>
+        <button class="menu-toggle ghost" id="menuBtn" aria-expanded="false">☰</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="card-hero">
+          <h2>Welcome back, developer 👋</h2>
+          <p>Here's a compact dashboard to manage projects, view quick stats, and prototype UI components in one file.</p>
+
+          <div class="stats" role="list">
+            <div class="stat" role="listitem">
+              <h3>24</h3>
+              <p>Active projects</p>
+            </div>
+            <div class="stat" role="listitem">
+              <h3>3.2K</h3>
+              <p>Monthly users</p>
+            </div>
+            <div class="stat" role="listitem">
+              <h3>98%</h3>
+              <p>Uptime</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="search" role="search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <input type="search" placeholder="Search projects, files or users" aria-label="Search" />
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+              <select aria-label="Filter" style="padding:8px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04)">
+                <option>All</option>
+                <option>Active</option>
+                <option>Archived</option>
+              </select>
+              <button class="ghost" id="refreshBtn">⟳</button>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top:16px">
+            <div class="card">
+              <h4>Project Orion</h4>
+              <p class="muted">A design system and component library.</p>
+            </div>
+            <div class="card">
+              <h4>Website Redesign</h4>
+              <p class="muted">Landing page & marketing site.</p>
+            </div>
+            <div class="card">
+              <h4>Mobile App</h4>
+              <p class="muted">React Native prototype.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="right-panel">
+          <div class="card" style="padding:14px">
+            <h4>Quick actions</h4>
+            <p class="muted">Use these to speed up common tasks.</p>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <button class="chip">New project</button>
+              <button class="chip">Upload</button>
+              <button class="chip">Invite</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px">
+            <h4>Notifications</h4>
+            <p class="muted">No new notifications</p>
+          </div>
+        </aside>
+      </section>
+
+      <section>
+        <div class="grid" style="margin-top:8px">
+          <div class="card">
+            <h4>Performance</h4>
+            <p class="muted">Page load, bundle size and Lighthouse score preview.</p>
+          </div>
+
+          <div class="card">
+            <h4>Team</h4>
+            <p class="muted">5 members — last active 3 hours ago</p>
+          </div>
+
+          <div class="card">
+            <h4>Integrations</h4>
+            <p class="muted">GitHub, Vercel, Figma</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Built with ❤️ — single-file demo. Try toggling theme or opening the Create modal.
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal markup -->
+  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Create new project</h3>
+      <p style="color:var(--muted)">Quick starter form to create a project.</p>
+      <form id="createForm" style="margin-top:12px;display:grid;gap:10px">
+        <input name="name" required placeholder="Project name" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+        <textarea name="desc" placeholder="Short description" rows="3" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="ghost" id="cancelModal">Cancel</button>
+          <button class="btn" type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ===== Simple theme handling (persist in localStorage)
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('atlas-theme');
+    if(saved) root.setAttribute('data-theme', saved);
+    else {
+      // follow system preference
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      root.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+    }
+
+    function toggleTheme(){
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('atlas-theme', next);
+      themeToggle.setAttribute('aria-pressed', next === 'dark');
+    }
+    themeToggle.addEventListener('click', toggleTheme);
+
+    // ===== Mobile menu (simple)
+    const menuBtn = document.getElementById('menuBtn');
+    menuBtn?.addEventListener('click', ()=>{
+      const nav = document.querySelector('nav');
+      const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!expanded));
+      if(nav.style.display === 'flex') nav.style.display = '';
+      else nav.style.display = 'flex';
+    });
+
+    // ===== Modal behaviour
+    const openModal = document.getElementById('openModal');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const cancelModal = document.getElementById('cancelModal');
+    function showModal(){ modalBackdrop.style.display = 'flex'; modalBackdrop.setAttribute('aria-hidden','false'); }
+    function hideModal(){ modalBackdrop.style.display = 'none'; modalBackdrop.setAttribute('aria-hidden','true'); }
+    openModal?.addEventListener('click', showModal);
+    cancelModal?.addEventListener('click', hideModal);
+    modalBackdrop?.addEventListener('click', (e)=>{ if(e.target===modalBackdrop) hideModal(); });
+    document.getElementById('createForm')?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const name = data.get('name');
+      alert('Created project: ' + name);
+      hideModal();
+      e.target.reset();
+    });
+
+    // ===== Refresh button small animation
+    const refreshBtn = document.getElementById('refreshBtn');
+    refreshBtn?.addEventListener('click', ()=>{
+      refreshBtn.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:700});
+    });
+
+    // minor accessibility: close modal with escape
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') hideModal();
+    });
+  </script>
+</body>
+</html>
+ 

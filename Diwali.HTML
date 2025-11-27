@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Diwali</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      width: 100vw;
+      background: radial-gradient(circle at top, #1a1a2e, #000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Poppins", sans-serif;
+    }
+
+    h1 {
+      font-size: 4em;
+      color: gold;
+      text-align: center;
+      text-shadow: 0 0 20px gold, 0 0 40px orange, 0 0 60px red;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      color: #ffddaa;
+      margin-top: -10px;
+      text-align: center;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #fff, 0 0 20px gold; }
+      to   { text-shadow: 0 0 20px #fff, 0 0 40px orange, 0 0 60px red; }
+    }
+
+    /* Diyas row */
+    .diyas {
+      position: absolute;
+      bottom: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      width: 100%;
+    }
+
+    .diya {
+      position: relative;
+      width: 70px;
+      height: 40px;
+      background: #8b3e2f;
+      border-radius: 50% / 40% 40% 60% 60%;
+      box-shadow: inset 0 5px 10px rgba(0,0,0,0.6), 0 3px 10px rgba(0,0,0,0.5);
+    }
+
+    .flame {
+      position: absolute;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 35px;
+      background: radial-gradient(ellipse at center, gold 0%, orange 60%, transparent 90%);
+      border-radius: 50%;
+      animation: flicker 0.2s infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scaleY(1); opacity: 0.9; }
+      to   { transform: translateX(-50%) scaleY(1.2); opacity: 0.6; }
+    }
+
+    /* Fireworks canvas */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <h1>✨ Happy Diwali ✨</h1>
+  <h2>Wishing you joy, prosperity & sparkling celebrations</h2>
+
+  <div class="diyas">
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+    <div class="diya"><div class="flame"></div></div>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = Math.random() * 2 + 1;
+        this.angle = Math.random() * 2 * Math.PI;
+        this.speed = Math.random() * 5 + 2;
+        this.life = 100;
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.speed *= 0.95;
+        this.life--;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    class Firework {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height / 2;
+        this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        this.particles = [];
+        for (let i = 0; i < 50; i++) {
+          this.particles.push(new Particle(this.x, this.y, this.color));
+        }
+      }
+      update() {
+        this.particles.forEach((p, i) => {
+          p.update();
+          if (p.life <= 0) this.particles.splice(i, 1);
+        });
+      }
+      draw() {
+        this.particles.forEach(p => p.draw());
+      }
+    }
+
+    let fireworks = [];
+    function animate() {
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.05) fireworks.push(new Firework());
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
